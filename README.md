@@ -53,7 +53,7 @@ Jam kerja berlangsung pukul 08.00–12.00 dan 13.00–17.00. Tanggal 19 dan 20 D
 | 4 | 2.1.1 | Arsitektur dan kontrak modul | Troy | 15/12 13.00 | 15/12 17.00 | 4 | 31 |
 | 5 | 2.2.1 | Prototipe tablet dan owner | Theo | 15/12 13.00 | 15/12 17.00 | 4 | 31 |
 | 6 | 2.1.2 | Model data dan konsistensi | Paul | 15/12 13.00 | 15/12 17.00 | 4 | 31 |
-| 7 | 3.1.1 | Lingkungan aplikasi cloud | Troy | 16/12 08.00 | 16/12 13.00 | 4 | 4 |
+| 7 | 3.1.1 | Lingkungan aplikasi lokal | Troy | 16/12 08.00 | 16/12 13.00 | 4 | 4 |
 | 8 | 3.2.1 | Skema dan skrip migrasi | Paul | 16/12 08.00 | 16/12 13.00 | 4 | 4, 6 |
 | 9 | 3.1.2 | Konfigurasi pemulihan | Troy | 16/12 13.00 | 16/12 17.00 | 4 | 7, 8 |
 | 10 | 4.1.1 | Akses pengguna dan audit | Troy | 17/12 08.00 | 17/12 13.00 | 4 | 9 |
@@ -111,9 +111,13 @@ git switch -c docs/skenario-penerimaan
 
 Gunakan satu branch per tugas. Cantumkan ID aktivitas, ringkasan perubahan, dan cara mengujinya pada pull request ke `main`. Gunakan data contoh. Simpan kredensial, data pelanggan, dan dokumen bertanda tangan di ruang kerja internal tim.
 
-### Menjalankan aplikasi
+### Menjalankan aplikasi di jaringan lokal
 
-Tim akan menetapkan teknologi saat merancang arsitektur. Setelah kerangka aplikasi tersedia, bagian ini akan memuat prasyarat, konfigurasi lokal, langkah migrasi, data contoh, perintah menjalankan aplikasi, dan cara memeriksa hasilnya.
+Untuk demo UAS, satu laptop menjalankan aplikasi dan basis data. Dua tablet mewakili kasir di Restart dan barista di Pusat. Keduanya mengakses aplikasi lewat alamat jaringan laptop pada Wi-Fi yang sama. Dasbor pemilik juga diakses dari jaringan ini.
+
+Sebelum demo, pastikan kedua tablet dapat menjangkau laptop. Setelah instalasi, uji alur pesanan hingga laporan dengan Wi-Fi tetap aktif dan koneksi internet terputus. Simpan aset antarmuka secara lokal. Laptop harus tetap menyala selama pengujian.
+
+Tim akan melengkapi petunjuk instalasi, konfigurasi, migrasi, data contoh, dan perintah menjalankan aplikasi di [issue #7](https://github.com/bliDedok/kanovi-mp/issues/7). Jika kedua lokasi perlu terhubung melalui internet setelah UAS, tim dapat mengevaluasi Hostinger berdasarkan versi PHP, dukungan basis data, dan biaya paket. Hosting tidak diperlukan untuk demo.
 
 ## Serah terima
 
