@@ -1,0 +1,21 @@
+id_transaksi,id_pesanan,metode,status_akhir,rincian_item,total_rp,neto_bhn01_g,neto_bhn02_ml,neto_bhn03_ml,neto_bhn04_g,neto_bhn05_pcs,neto_bhn06_pcs,catatan
+TRX-T01,ORD-01,Tunai,Terkonfirmasi,1x Americano Iced,20000,18,0,0,0,1,0,Normal 1 item; antrean ORD-01; cetak PRT-01
+TRX-T02,ORD-02,Tunai,Terkonfirmasi,2x Kopi Susu Gula Aren,50000,36,300,50,0,2,0,Multi-qty (2x); antrean ORD-02
+TRX-T03,ORD-03,Tunai,Terkonfirmasi,"1x Caffe Latte Iced, 1x Butter Croissant",50000,18,180,0,0,1,1,Multi-item; antrean ORD-03; uji kirim ulang ID sama
+TRX-T04,ORD-04,Tunai,Terkonfirmasi,1x Matcha Latte Iced,30000,0,180,0,15,1,0,Non-kopi; antrean ORD-04; cetak PRT-02
+TRX-T05,ORD-05,Tunai,Terkonfirmasi,"1x Kopi Susu Gula Aren, 2x Butter Croissant",69000,18,150,25,0,1,2,Ubah qty sebelum bayar; antrean ORD-05
+TRX-T06,ORD-T06,Tunai,Terkonfirmasi,2x Espresso Single,30000,36,0,0,0,2,0,Tunai normal 2x Espresso
+TRX-T07,ORD-T07,Tunai,Terkonfirmasi,"2x Americano Iced, 1x Kopi Susu Gula Aren",65000,54,150,25,0,3,0,Tunai multi-item kopi
+TRX-T08,ORD-T08,Tunai,Terkonfirmasi,"2x Matcha Latte Iced, 1x Butter Croissant",82000,0,360,0,30,2,1,Tunai non-kopi + makanan
+TRX-T09,ORD-T09,Tunai,Terkonfirmasi,2x Caffe Latte Iced,56000,36,360,0,0,2,0,Tunai normal; uji cetak ulang PRT-04
+TRX-T10,ORD-09,Tunai,Dibatalkan,"2x Kopi Susu Gula Aren, 1x Butter Croissant",72000,0,0,0,0,0,0,Dibatalkan setelah terkonfirmasi -> mutasi koreksi penuh; ORD-09 batal
+TRX-Q01,ORD-06,QRIS Manual,Terkonfirmasi,1x Kopi Susu Gula Aren,25000,18,150,25,0,1,0,QRIS menunggu -> konfirmasi manual; antrean ORD-06; cetak PRT-03
+TRX-Q02,ORD-07,QRIS Manual,Terkonfirmasi,"1x Caffe Latte Iced, 1x Matcha Latte Iced",58000,18,360,0,15,2,0,Uji konfirmasi berulang (idempoten); antrean ORD-07
+TRX-Q03,ORD-08,QRIS Manual,Terkonfirmasi,"1x Americano Iced, 2x Butter Croissant",64000,18,0,0,0,1,2,Simulasi gangguan printer + cetak ulang PRT-05; antrean ORD-08
+TRX-Q04,ORD-Q04,QRIS Manual,Terkonfirmasi,2x Kopi Susu Gula Aren,50000,36,300,50,0,2,0,QRIS normal 2x Kopi Susu Gula Aren
+TRX-Q05,ORD-Q05,QRIS Manual,Terkonfirmasi,"1x Espresso Single, 1x Butter Croissant",37000,18,0,0,0,1,1,QRIS normal kopi + makanan
+TRX-Q06,ORD-Q06,QRIS Manual,Terkonfirmasi,2x Matcha Latte Iced,60000,0,360,0,30,2,0,QRIS normal 2x Matcha Latte
+TRX-Q07,ORD-Q07,QRIS Manual,Terkonfirmasi,"2x Kopi Susu Gula Aren, 1x Caffe Latte Iced",78000,54,480,50,0,3,0,Uji stok serentak pasangan 1 (bersama TRX-Q08)
+TRX-Q08,ORD-Q08,QRIS Manual,Terkonfirmasi,"1x Kopi Susu Gula Aren, 1x Americano Iced",45000,36,150,25,0,2,0,Uji stok serentak pasangan 2 (bersama TRX-Q07)
+TRX-Q09,ORD-Q09,QRIS Manual,Menunggu,2x Caffe Latte Iced,56000,0,0,0,0,0,0,"Belum dikonfirmasi -> tanpa mutasi stok, tanpa antrean, tidak masuk penjualan"
+TRX-Q10,ORD-10,QRIS Manual,Dibatalkan,"1x Matcha Latte Iced, 1x Butter Croissant",52000,0,0,0,0,0,0,Dibatalkan setelah terkonfirmasi -> mutasi koreksi penuh; ORD-10 batal
