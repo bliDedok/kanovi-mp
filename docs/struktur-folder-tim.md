@@ -2,12 +2,11 @@
 
 Panduan untuk satu aplikasi Laravel + MySQL + Bootstrap 5. Semua anggota bekerja dari repo yang sama; jangan buat proyek Laravel terpisah per anggota. Server aplikasi dan MySQL berjalan di laptop untuk demo. Tablet Restart dan Pusat membuka aplikasi lewat Wi-Fi lokal; Bootstrap, ikon, dan font untuk demo ikut disajikan secara lokal.
 
-## Cara pakai paket ini
+## Mulai kerja
 
-1. Simpan panduan ini sebagai `docs/struktur-folder-tim.md` bila tim ingin mencatatnya di repo. Jangan mengganti `README.md`, katalog uji, atau data contoh yang sudah ada.
-2. Sepakati kontrak modul pada [#4](https://github.com/bliDedok/kanovi-mp/issues/4). Troy siapkan dan merge **satu** kerangka Laravel di root `kanovi-mp/` pada [#7](https://github.com/bliDedok/kanovi-mp/issues/7). Sertakan `.env.example` tanpa rahasia dan petunjuk pemasangan. Jangan commit `.env`, `vendor/`, atau `node_modules/`.
-3. Setelah kerangka masuk ke `main`, salin isi direktori `docs/folder-template/` ke root repo. File `.gitkeep` hanya penanda folder kosong dan boleh dihapus begitu ada file fitur. ZIP ini bukan aplikasi Laravel yang bisa dijalankan.
-4. Semua mulai dari `main` terbaru. Satu issue, satu branch dan satu PR. Contoh `feat/8-migrations` untuk Paul dan `feat/11-menu-catalog` untuk Theo. Cantumkan nomor issue di PR. Usahakan perubahan pada `routes/web.php` dan `DatabaseSeeder.php` hanya berupa registrasi modul atau seeder terkait.
+1. Folder awal sudah ada langsung di root repo. File `.gitkeep` hanya penanda folder kosong; boleh dihapus ketika sudah ada file fitur. Tidak perlu menyalin template lagi.
+2. Troy tetap menyiapkan **satu** aplikasi Laravel di root `kanovi-mp/` pada [#7](https://github.com/bliDedok/kanovi-mp/issues/7), mengikuti kontrak [#4](https://github.com/bliDedok/kanovi-mp/issues/4). Struktur ini belum berisi aplikasi yang bisa dijalankan. Siapkan scaffold di direktori sementara jika installer membutuhkan direktori kosong, lalu masukkan file yang dibutuhkan tanpa menimpa dokumentasi repo. Sertakan `.env.example` tanpa rahasia. Jangan commit `.env`, `vendor/`, atau `node_modules/`.
+3. Mulai dari `main` terbaru. Gunakan satu branch dan satu PR per issue. Contoh: `feat/8-migrations` dan `feat/11-menu-catalog`. Pembagian folder di bawah ini adalah panduan awal dan bisa disesuaikan tim.
 
 ## Pembagian folder
 
