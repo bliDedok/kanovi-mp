@@ -113,11 +113,27 @@ Gunakan satu branch per tugas. Cantumkan ID aktivitas, ringkasan perubahan, dan 
 
 ### Menjalankan aplikasi di jaringan lokal
 
-Untuk demo UAS, satu laptop menjalankan aplikasi dan basis data. Dua tablet mewakili kasir di Restart dan barista di Pusat. Keduanya mengakses aplikasi lewat alamat jaringan laptop pada Wi-Fi yang sama. Dasbor pemilik juga diakses dari jaringan ini.
+Untuk demo UAS, satu laptop menjalankan aplikasi Laravel dan basis data MySQL. Dua tablet mewakili kasir di Restart dan barista di Pusat. Keduanya mengakses aplikasi lewat alamat jaringan laptop pada Wi-Fi yang sama. Dasbor pemilik juga diakses dari jaringan ini.
 
-Sebelum demo, pastikan kedua tablet dapat menjangkau laptop. Setelah instalasi, uji alur pesanan hingga laporan dengan Wi-Fi tetap aktif dan koneksi internet terputus. Simpan aset antarmuka secara lokal. Laptop harus tetap menyala selama pengujian.
+**Versi perangkat lunak acuan:**
+- PHP `8.2+` (teruji pada `8.2.12`), Composer `2.x`
+- Laravel `12.x`, MySQL `8.x` / MariaDB `10.4+`
+- Bootstrap `5.3.3` disimpan lokal di `public/vendor/bootstrap/` (tanpa CDN internet)
 
-Tim akan melengkapi petunjuk instalasi, konfigurasi, migrasi, data contoh, dan perintah menjalankan aplikasi di [issue #7](https://github.com/bliDedok/kanovi-mp/issues/7). Jika kedua lokasi perlu terhubung melalui internet setelah UAS, tim dapat mengevaluasi Hostinger berdasarkan versi PHP, dukungan basis data, dan biaya paket. Hosting tidak diperlukan untuk demo.
+**Instalasi dari clone bersih:**
+```sh
+git clone https://github.com/bliDedok/kanovi-mp.git
+cd kanovi-mp
+composer install
+cp .env.example .env
+php artisan key:generate
+# Buat database MySQL lokal `kanovi_pos_test`, lalu jalankan migrasi:
+php artisan migrate
+# Jalankan server agar dapat diakses tablet lewat Wi-Fi lokal:
+php artisan serve --host=0.0.0.0 --port=8000
+```
+
+Pastikan berkas `.env` (berisi kredensial lokal) tidak pernah di-commit ke Git dan tetap gunakan `KANOVI_DATA_MODE=testing` untuk memisahkan data uji dari data operasional. Panduan lengkap menghubungkan kedua tablet, aturan firewall port `8000`, serta daftar periksa uji tanpa internet tersedia di [`docs/panduan-lingkungan-lokal.md`](docs/panduan-lingkungan-lokal.md). Jika kedua lokasi perlu terhubung melalui internet setelah UAS, tim dapat mengevaluasi Hostinger berdasarkan versi PHP, dukungan basis data, dan biaya paket. Hosting tidak diperlukan untuk demo.
 
 ## Serah terima
 
