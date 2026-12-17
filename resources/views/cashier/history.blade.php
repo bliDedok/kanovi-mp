@@ -9,6 +9,7 @@
 <header class="d-flex flex-wrap justify-content-between mb-3 gap-2">
     <h1>Riwayat transaksi</h1><a class="btn btn-dark" href="{{ route('cashier.index') }}">+ Pesanan baru</a>
 </header>
+@include('components.sync')
 <form class="row g-2 mb-3">
     <div class="col-sm-5"><input class="form-control" name="q" aria-label="Cari pesanan" placeholder="ID transaksi atau pesanan" value="{{ $filters['q']??'' }}"></div>
     <div class="col-auto"><select name="status" class="form-select" aria-label="Status pembayaran"><option value="">Semua status</option>
@@ -18,7 +19,7 @@
 @if(session('status'))<p class="alert alert-success">{{ session('status') }}</p>@endif
 @if($errors->any())<p class="alert alert-danger">{{ $errors->first() }}</p>@endif
 @forelse($payments as $p)
-<article class="panel mb-2" data-order="{{ $p->order->client_order_id }}">
+<article class="panel mb-2" data-payment="{{ $p->payment_status }}" data-order="{{ $p->order->client_order_id }}">
     <div class="row align-items-start gy-2">
         <div class="col-lg-4 col-sm-6">
             <div class="small text-secondary">{{ $p->created_at->timezone('Asia/Makassar')->format('d/m/Y H:i') }} WITA · {{ $p->order->cashier->username }}</div>
