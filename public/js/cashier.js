@@ -9,7 +9,14 @@
     const cart = new Map();
     let group = document.querySelector('.categories .btn-dark')?.dataset.category || 'Semua';
     let total = 0, sending = false;
-    let pending = JSON.parse(sessionStorage.getItem(storage) || 'null');
+    let pending = null;
+    try {
+        pending = JSON.parse(sessionStorage.getItem(storage) || 'null');
+    } catch {
+        notice.hidden = false;
+        notice.textContent = 'Aktifkan penyimpanan sesi agar pesanan bisa dikirim ulang dengan aman.';
+        return;
+    }
     const orderId = pending?.payload.client_order_id ||
         'ORD-' + Array.from(crypto.getRandomValues(new Uint8Array(5)), b => b.toString(16).padStart(2,'0')).join('').toUpperCase();
     byId('order-id').textContent = orderId + '  ·  ke Pusat';
@@ -98,6 +105,7 @@
         warn('Periksa Riwayat atau kirim ulang dengan ID yang sama.');
     }
     draw();
+    let completed = false;
     form.onsubmit = async event => {
         event.preventDefault();
         if (pay.disabled || sending) return;
@@ -108,7 +116,13 @@
             items:[...cart].map(([menu_code,line]) => ({menu_code,qty:line.qty}))
         };
         pending = {payload,rows:[...cart]};
-        sessionStorage.setItem(storage,JSON.stringify(pending));
+        try {
+            sessionStorage.setItem(storage,JSON.stringify(pending));
+        } catch {
+            pending = null;
+            warn('Pesanan belum dikirim. Penyimpanan sesi tidak tersedia.');
+            return;
+        }
         sending = true;
         update();
         const controller = new AbortController();
@@ -129,13 +143,16 @@
                 throw Error();
             }
             sessionStorage.removeItem(storage);
+            completed = true;
             window.location.replace(form.dataset.history + '?q=' + encodeURIComponent(data.data.transaction_code));
         } catch {
             warn('Belum ada jawaban dari server. Periksa Wi-Fi lalu kirim ulang dengan ID yang sama.');
         } finally {
             clearTimeout(timer);
-            sending = false;
-            update();
+            if (!completed) {
+                sending = false;
+                update();
+            }
         }
     };
 })();

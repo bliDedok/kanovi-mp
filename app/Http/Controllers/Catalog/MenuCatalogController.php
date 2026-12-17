@@ -13,6 +13,7 @@ class MenuCatalogController extends Controller
 {
     public function index(Request $request): View
     {
+        $request->validate(['category' => ['nullable', 'string', 'max:80'], 'q' => ['nullable', 'string', 'max:100']]);
         $selectedCategory = $request->query('category');
         $search = trim((string) $request->query('q', ''));
 
@@ -22,7 +23,8 @@ class MenuCatalogController extends Controller
             ->orderBy('category')
             ->pluck('category');
 
-        $menus = $this->loadCatalogMenus($selectedCategory, $search);
+        // Filter tablet bekerja tanpa memuat ulang halaman atau mengosongkan keranjang.
+        $menus = $this->loadCatalogMenus(null, '');
 
         return view('cashier.catalog', [
             'menus' => $menus,
@@ -34,6 +36,7 @@ class MenuCatalogController extends Controller
 
     public function apiIndex(Request $request): JsonResponse
     {
+        $request->validate(['category' => ['nullable', 'string', 'max:80'], 'q' => ['nullable', 'string', 'max:100']]);
         $selectedCategory = $request->query('category');
         $search = trim((string) $request->query('q', ''));
 
