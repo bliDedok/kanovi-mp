@@ -21,6 +21,11 @@ class AuditLogger
         // Saring kunci sensitif sebagai pengaman tambahan
         unset($payloadSummary['password'], $payloadSummary['password_confirmation'], $payloadSummary['token']);
 
+        // Kolom entity_id berukuran 64 karakter, sedangkan path rute dapat lebih panjang.
+        if (mb_strlen($entityId) > 64) {
+            $entityId = mb_substr($entityId, 0, 35).'…'.mb_substr($entityId, -28);
+        }
+
         return AuditLog::create([
             'actor_id' => $actor?->id,
             'action' => $action,

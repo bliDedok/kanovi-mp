@@ -17,6 +17,7 @@
         <button class="btn btn-dark">Terapkan</button><a class="btn btn-light" href="{{ route('owner.index') }}">Hari ini</a>
     </form>
 </header>
+@if(session('status'))<p class="alert alert-success">{{ session('status') }}</p>@endif
 @if($errors->any())<p class="alert alert-danger">{{ $errors->first() }}</p>@endif
 <div class="row g-0 mb-4 bg-white border rounded-3 overflow-hidden">
     <section class="col-lg-4 p-4 text-white" style="background:#204a3c">
@@ -84,6 +85,15 @@ currentStock();
 </section>
 @if($selected)
 <section id="mutasi">
+    <details class="mb-3">
+        <summary>Ubah batas minimum {{ $selected['name'] }}</summary>
+        <form class="d-flex align-items-end gap-2 my-2" method="POST" action="{{ route('owner.threshold',$selected['ingredient_code']) }}">
+            @csrf @method('PATCH')
+            <label>Batas ({{ $selected['unit'] }})<input class="form-control" name="min_threshold" type="number" step="0.01" min="0" value="{{ $selected['min_threshold'] }}" required></label>
+            <button class="btn btn-dark">Simpan batas</button>
+        </form>
+        <small>Batas baru berlaku untuk semua periode. Saldo tidak berubah.</small>
+    </details>
     <h2>Mutasi {{ $selected['name'] }} ({{ $selected['unit'] }})</h2>
     <div class="table-responsive"><table class="table text-nowrap text-end">
         <thead><tr><th class="text-start">Waktu WITA</th><th>Transaksi / Pesanan</th><th>Jenis</th><th>Sebelum</th><th>Perubahan</th><th>Sesudah</th></tr></thead>
