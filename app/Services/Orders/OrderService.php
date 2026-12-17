@@ -177,6 +177,8 @@ class OrderService
         $calculated = $this->calculateLines($rawItems);
 
         return DB::transaction(function () use ($cashier, $order, $calculated) {
+            $order = Order::lockForUpdate()->findOrFail($order->id);
+            abort_if($order->order_status !== 'pending_payment' || $order->payment()->exists(), 409, 'Pembayaran sudah tercatat. Pesanan tidak dapat diubah.');
             $previousTotal = $order->total_amount;
 
             $order->items()->delete();
