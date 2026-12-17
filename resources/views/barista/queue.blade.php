@@ -6,6 +6,7 @@
 .ticket{display:flex;flex-direction:column;border-top:6px solid #b57532;min-height:260px}
 .ticket[data-state=in_progress]{border-color:#467394}
 .ticket[data-state=ready]{border-color:#24754e;background:#eff6ec}
+.ticket[data-state=cancelled]{border-color:#b9442d;background:#ffefea}
 .ticket ul{font-size:1.1rem;border-block:1px dashed var(--line);padding:14px 0}
 .ticket li+li{margin-top:8px}
 .ticket button{min-height:52px}
@@ -21,7 +22,7 @@
 <div id="board">
     <div class="categories mb-3">
         @foreach(['active'=>'Perlu dibuat']+$labels+['all'=>'Semua'] as $key=>$name)
-        <button type="button" class="btn btn-light" data-filter="{{ $key }}">{{ $name }} · {{ match($key){'active'=>$orders->where('order_status','!=','ready')->count(),'all'=>$orders->count(),default=>$orders->where('order_status',$key)->count()} }}</button>
+        <button type="button" class="btn btn-light" data-filter="{{ $key }}">{{ $name }} · {{ match($key){'active'=>$orders->whereIn('order_status',['received','in_progress'])->count(),'all'=>$orders->count(),default=>$orders->where('order_status',$key)->count()} }}</button>
         @endforeach
     </div>
     <div class="tickets">
@@ -42,6 +43,8 @@
                 <input type="hidden" name="order_status" value="{{ $next[$order->order_status] }}">
                 <button class="btn btn-dark w-100">{{ $order->order_status==='received'?'Mulai proses':'Tandai siap diambil' }}</button>
             </form>
+            @elseif($order->order_status==='cancelled')
+                <strong class="mt-auto text-danger">Dibatalkan {{ $order->cancelled_at?->timezone('Asia/Makassar')->format('H:i') }} · Jangan dibuat</strong>
             @else
                 <strong class="mt-auto">Siap sejak {{ $order->ready_at?->timezone('Asia/Makassar')->format('H:i') }}</strong>
             @endif
@@ -61,7 +64,7 @@ function showTickets(key) {
         el.setAttribute('aria-pressed', String(el.dataset.filter===key));
     });
     board.querySelectorAll('.ticket').forEach(el => {
-        el.hidden = !(key==='all' || key===el.dataset.state || key==='active' && el.dataset.state!=='ready');
+        el.hidden = !(key==='all' || key===el.dataset.state || key==='active' && ['received','in_progress'].includes(el.dataset.state));
         if(!el.hidden) count++;
     });
     board.querySelector('#no-tickets').hidden = count > 0;

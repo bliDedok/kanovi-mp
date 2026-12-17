@@ -24,7 +24,7 @@ class QueueTest extends TestCase
         $this->getJson('/api/v1/queue')->assertOk();
         $this->actingAs(User::where('role', 'barista')->firstOrFail());
         $this->getJson('/api/v1/queue?location=LOC-PUSAT')->assertJsonCount(2, 'data')->assertJsonPath('data.0.order_code', 'ORD-B')->assertJsonPath('data.0.items.0.qty', 2)->assertJsonPath('data.1.order_code', 'ORD-A');
-        $this->get('/barista')->assertOk()->assertSeeInOrder(['ORD-B', 'ORD-A'])->assertDontSee('ORD-C')->assertDontSee('ORD-D');
+        $this->get('/barista')->assertOk()->assertSeeInOrder(['ORD-B', 'ORD-A'])->assertDontSee('ORD-C')->assertSee('data-order="ORD-D" data-state="cancelled"', false)->assertDontSee('ORD-D/status');
         $this->patchJson('/api/v1/queue/ORD-D/status', ['order_status' => 'in_progress'])->assertConflict();
         $url = '/api/v1/queue/ORD-B/status';
         $this->patchJson($url, ['order_status' => 'ready'])->assertConflict();
