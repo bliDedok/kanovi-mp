@@ -20,7 +20,8 @@ class QueueTest extends TestCase
             $code = $this->postJson('/api/v1/orders', $payload + ($key === 'C' ? ['payment_method' => 'qris_manual'] : ['payment_method' => 'cash', 'cash_received' => 50000]))->assertCreated()->json('data.transaction_code');
         }
         $this->postJson("/api/v1/payments/$code/cancel", ['reason' => 'Batal uji'])->assertOk();
-        $this->getJson('/api/v1/queue')->assertForbidden();
+        $this->get('/barista')->assertForbidden();
+        $this->getJson('/api/v1/queue')->assertOk();
         $this->actingAs(User::where('role', 'barista')->firstOrFail());
         $this->getJson('/api/v1/queue?location=LOC-PUSAT')->assertJsonCount(2, 'data')->assertJsonPath('data.0.order_code', 'ORD-B')->assertJsonPath('data.0.items.0.qty', 2)->assertJsonPath('data.1.order_code', 'ORD-A');
         $this->get('/barista')->assertOk()->assertSeeInOrder(['ORD-B', 'ORD-A'])->assertDontSee('ORD-C')->assertDontSee('ORD-D');
