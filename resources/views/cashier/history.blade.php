@@ -37,6 +37,9 @@
             @if($p->cancel_reason)<p class="text-danger text-break">{{ $p->cancel_reason }}</p>@endif
         </div>
         <div class="col-lg-2 col-sm-6">
+            @if($p->payment_status==='paid')
+                <a href="{{ route('receipts.show',$p->transaction_code) }}" class="btn btn-dark w-100">Lihat struk</a>
+            @endif
             @if($p->payment_status==='pending')
                 <form method="POST" action="{{ route('payments.confirm',$p->transaction_code) }}">
                     @csrf
