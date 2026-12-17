@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Reports\ReportsController;
+use App\Http\Controllers\Reports\StockAlertsController;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:pemilik'])->group(function () {
+    Route::get('/api/v1/owner/inventory/alerts', StockAlertsController::class)->name('owner.alerts');
     Route::get('/owner', [ReportsController::class, 'index'])->name('owner.index');
     Route::get('/api/v1/owner/reports/summary', [ReportsController::class, 'summary'])
         ->name('owner.reports.summary');

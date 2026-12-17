@@ -39,6 +39,29 @@
         </table>
     </div>
 </div>
+<section class="mb-3 d-flex align-items-center gap-2 flex-wrap">
+    <strong>Stok saat ini</strong>
+    <span id="stock-now" class="small" role="status">Memeriksa saldo…</span>
+    <button type="button" class="btn btn-light ms-auto" onclick="location.reload()">Perbarui laporan</button>
+</section>
+@push('scripts')
+<script>
+async function currentStock() {
+    const target = document.getElementById('stock-now');
+    try {
+        const res = await fetch(@json(route('owner.alerts')),{headers:{Accept:'application/json'},cache:'no-store'});
+        if (!res.ok) throw Error();
+        const {data} = await res.json();
+        target.textContent = data.length ? data.map(row => row.name + ' · ' + row.current_stock + ' / ' + row.min_threshold + ' ' + row.unit).join('   •   ') : 'Semua bahan di atas batas minimum.';
+        target.classList.toggle('text-danger',data.length>0);
+    } catch {
+        target.textContent = 'Saldo terkini belum tersedia. Periksa koneksi atau masuk kembali.';
+    }
+    setTimeout(currentStock,5000);
+}
+currentStock();
+</script>
+@endpush
 <section id="stok">
     <div class="d-flex flex-wrap align-items-baseline gap-3"><h2>Persediaan akhir periode</h2>
         <a href="#riwayat" class="ms-auto link-dark">Riwayat pembayaran ↓</a></div>
