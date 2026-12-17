@@ -5,7 +5,6 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     $dbConnected = false;
-    $dbName = config('database.connections.'.config('database.default').'.database');
 
     try {
         DB::connection()->getPdo();
@@ -16,7 +15,6 @@ Route::get('/', function () {
 
     return view('home', [
         'dbConnected' => $dbConnected,
-        'dbName' => $dbName,
         'dataMode' => env('KANOVI_DATA_MODE', 'testing'),
     ]);
 })->name('home');

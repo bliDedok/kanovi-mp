@@ -36,7 +36,9 @@
     <aside class="panel bill" id="bill">
         <h2 class="mb-1">Pesanan baru</h2>
         <p class="text-secondary small" id="order-id"></p>
-        <form id="sale" action="{{ route('cashier.orders.store') }}" data-history="{{ route('cashier.history') }}" data-account="{{ auth()->id() }}">
+        <form id="sale" method="POST" action="{{ route('cashier.orders.store') }}" data-history="{{ route('cashier.history') }}" data-account="{{ auth()->id() }}">
+            @csrf
+            <noscript>Aktifkan JavaScript untuk membuat pesanan.</noscript>
             <fieldset id="controls">
                 <div id="lines"></div>
                 <div class="d-flex justify-content-between align-items-baseline py-3 border-top"><strong>Total</strong><strong class="fs-3" id="total" aria-live="polite"></strong></div>
