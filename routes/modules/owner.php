@@ -1,12 +1,13 @@
 <?php
 
+use App\Http\Controllers\Reports\ReportsController;
 use App\Models\AuditLog;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'role:pemilik'])->group(function () {
-    Route::get('/owner', function () {
-        return response('Modul Dasbor Pemilik terproteksi peran pemilik.', 200);
-    })->name('owner.index');
+    Route::get('/owner', [ReportsController::class, 'index'])->name('owner.index');
+    Route::get('/api/v1/owner/reports/summary', [ReportsController::class, 'summary'])
+        ->name('owner.reports.summary');
 
     Route::get('/owner/audit-logs', function () {
         $logs = AuditLog::with('actor:id,username,role')
