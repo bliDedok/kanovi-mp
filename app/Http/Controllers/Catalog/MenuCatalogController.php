@@ -68,7 +68,7 @@ class MenuCatalogController extends Controller
         }
 
         return $query->get()->map(function (Menu $menu) {
-            $hasEnoughIngredients = $menu->recipes->every(function ($recipe) {
+            $hasEnoughIngredients = $menu->recipes->isNotEmpty() && $menu->recipes->every(function ($recipe) {
                 return $recipe->ingredient !== null
                     && (float) $recipe->ingredient->current_stock >= (float) $recipe->quantity_required;
             });

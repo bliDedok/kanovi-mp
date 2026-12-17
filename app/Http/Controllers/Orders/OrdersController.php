@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Orders;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Services\Orders\OrderService;
+use App\Services\Payments\PaymentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -12,21 +13,23 @@ class OrdersController extends Controller
 {
     public function __construct(private readonly OrderService $orderService) {}
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request, PaymentService $payments): JsonResponse
     {
         $validated = $request->validate([
-            'client_order_id' => ['required', 'string', 'max:64'],
-            'location_code' => ['nullable', 'string', 'max:32'],
-            'items' => ['required', 'array', 'min:1'],
+            'client_order_id' => ['required', 'string', 'max:64', 'alpha_dash:ascii'],
+            'location_code' => ['nullable', 'in:LOC-RESTART'],
+            'payment_method' => ['sometimes', 'required', 'in:cash,qris_manual'],
+            'cash_received' => ['nullable', 'required_if:payment_method,cash', 'prohibited_unless:payment_method,cash', 'integer', 'min:0', 'max:999999999'],
+            'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.menu_code' => ['required', 'string', 'max:32'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
         ], [
             'items.required' => 'Pesanan tidak boleh kosong.',
             'items.min' => 'Pesanan tidak boleh kosong.',
             'items.*.qty.min' => 'Jumlah item minimal 1.',
         ]);
 
-        $result = $this->orderService->createOrReplay($request->user(), $validated);
+        $result = isset($validated['payment_method']) ? $payments->checkout($request->user(), $validated) : $this->orderService->createOrReplay($request->user(), $validated);
         $order = $result['order'];
         $replay = $result['idempotent_replay'];
 
@@ -34,7 +37,7 @@ class OrdersController extends Controller
             'success' => true,
             'message' => $replay
                 ? 'Pesanan sudah tercatat sebelumnya; tidak ada duplikasi yang dibuat.'
-                : 'Pesanan berhasil disimpan dan siap dilanjutkan ke pembayaran.',
+                : ($order->payment ? 'Transaksi berhasil dicatat.' : 'Pesanan berhasil disimpan dan siap dilanjutkan ke pembayaran.'),
             'data' => $this->formatOrder($order),
             'meta' => [
                 'idempotent_replay' => $replay,
@@ -60,9 +63,9 @@ class OrdersController extends Controller
         $order = Order::where('client_order_id', $orderCode)->firstOrFail();
 
         $validated = $request->validate([
-            'items' => ['required', 'array', 'min:1'],
+            'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.menu_code' => ['required', 'string', 'max:32'],
-            'items.*.qty' => ['required', 'integer', 'min:1'],
+            'items.*.qty' => ['required', 'integer', 'min:1', 'max:999'],
         ], [
             'items.required' => 'Pesanan tidak boleh kosong.',
             'items.min' => 'Pesanan tidak boleh kosong.',
@@ -81,7 +84,7 @@ class OrdersController extends Controller
     /** @return array<string, mixed> */
     private function formatOrder(Order $order): array
     {
-        return [
+        return ($order->payment ? PaymentService::details($order->payment) : []) + [
             'order_code' => $order->client_order_id,
             'location_code' => $order->location?->code,
             'order_status' => $order->order_status,
