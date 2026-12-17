@@ -6,8 +6,7 @@ UAS · 14–24 Desember 2026
 
 Tim akan mengembangkan aplikasi web agar kasir di Restart dapat mengirim pesanan ke barista di Pusat. Pemilik kafe akan menggunakan catatan transaksi dan mutasi bahan untuk memeriksa penjualan serta persediaan.
 
-> **Tahap awal, 14 Desember 2026**  
-> Repositori ini dimulai dari nol berdasarkan proposal Pertemuan 11 Revisi 1. Isinya saat ini adalah rencana kerja tim. Kode aplikasi belum tersedia.
+Repositori ini dibuat pada 14 Desember 2026 untuk UAS Manajemen Proyek TI. Aplikasi Laravel sudah memuat autentikasi, katalog, dan pengelolaan pesanan. Lihat [akses anggota](docs/uat/akses-repositori.md) serta [status tugas di GitHub](https://github.com/bliDedok/kanovi-mp/issues) untuk mengikuti perkembangan tim.
 
 ## Pembagian kerja
 
