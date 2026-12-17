@@ -4,9 +4,13 @@
 Program Studi Teknologi Informasi, Universitas Pendidikan Nasional  
 UAS · 14–24 Desember 2026
 
-Tim akan mengembangkan aplikasi web agar kasir di Restart dapat mengirim pesanan ke barista di Pusat. Pemilik kafe akan menggunakan catatan transaksi dan mutasi bahan untuk memeriksa penjualan serta persediaan.
+Kasir di Restart mencatat pesanan dan menerima pembayaran tunai atau QRIS manual. Barista di Pusat memproses tiket yang sudah lunas. Pemilik memeriksa penjualan, pembatalan, mutasi dan batas minimum bahan.
 
-Repositori ini dibuat pada 14 Desember 2026 untuk UAS Manajemen Proyek TI. Aplikasi Laravel sudah memuat autentikasi, katalog, dan pengelolaan pesanan. Lihat [akses anggota](docs/uat/akses-repositori.md) serta [status tugas di GitHub](https://github.com/bliDedok/kanovi-mp/issues) untuk mengikuti perkembangan tim.
+**[Mulai demo lokal](docs/operasi-lokal.md)** · [Rekonsiliasi 20 transaksi](docs/uat/rekonsiliasi-m05.md) · [Uji izin peran](docs/uat/akses-m03.md)
+
+Pada Mac yang sudah disiapkan, buka `scripts/Kanovi.command`. Skrip memeriksa data lalu membuka layanan di laptop. Untuk tablet, ikuti panduan LAN.
+
+Repositori ini dibuat pada 14 Desember 2026 untuk UAS Manajemen Proyek TI. Lihat [akses anggota](docs/uat/akses-repositori.md) serta [status tugas di GitHub](https://github.com/bliDedok/kanovi-mp/issues) untuk mengikuti perkembangan tim.
 
 ## Pembagian kerja
 
@@ -96,7 +100,7 @@ Jam kerja berlangsung pukul 08.00–12.00 dan 13.00–17.00. Tanggal 19 dan 20 D
 | 5 percobaan cetak | Struk terbaca, rincian sesuai transaksi, dan cetak ulang tidak menambah penjualan. |
 | Respons input | Waktu respons maksimal tiga detik pada perangkat dan jaringan uji yang disepakati. |
 
-Catat versi kode, data contoh, perangkat, hasil aktual, dan temuan untuk setiap pengujian. Target di atas masih perlu dibuktikan melalui pengujian.
+Catat versi kode, data contoh, perangkat, hasil aktual, dan temuan untuk setiap pengujian. Uji otomatis membuktikan rekap dan mutasi pada data contoh. Pengukuran tablet, cetak fisik dan persetujuan pengguna masih terbuka.
 
 ## Memulai kerja tim
 
@@ -124,12 +128,13 @@ Untuk demo UAS, satu laptop menjalankan aplikasi Laravel dan basis data MySQL. D
 git clone https://github.com/bliDedok/kanovi-mp.git
 cd kanovi-mp
 composer install
-cp .env.example .env
+test -e .env || cp .env.example .env
 php artisan key:generate
-# Buat database MySQL lokal `kanovi_pos_test`, lalu jalankan migrasi:
-php artisan migrate
-# Jalankan server agar dapat diakses tablet lewat Wi-Fi lokal:
-php artisan serve --host=0.0.0.0 --port=8000
+# Khusus DB MySQL baru dan kosong, isi akses di .env dan set APP_DEBUG=false
+php artisan migrate --seed
+php artisan kanovi:cek
+# Demo satu laptop. Lihat panduan untuk dua tablet pada Wi-Fi privat.
+php artisan serve --host=127.0.0.1 --port=8000
 ```
 
 Pastikan berkas `.env` (berisi kredensial lokal) tidak pernah di-commit ke Git dan tetap gunakan `KANOVI_DATA_MODE=testing` untuk memisahkan data uji dari data operasional. Panduan lengkap menghubungkan kedua tablet, aturan firewall port `8000`, serta daftar periksa uji tanpa internet tersedia di [`docs/panduan-lingkungan-lokal.md`](docs/panduan-lingkungan-lokal.md). Jika kedua lokasi perlu terhubung melalui internet setelah UAS, tim dapat mengevaluasi Hostinger berdasarkan versi PHP, dukungan basis data, dan biaya paket. Hosting tidak diperlukan untuk demo.
