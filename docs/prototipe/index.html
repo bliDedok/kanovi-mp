@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KANOVI POS — Prototipe Tablet & Pemilik (Issue #5)</title>
+  <style>
+    :root {
+      --bg: #f5f3ef;
+      --surface: #ffffff;
+      --surface-muted: #faf8f5;
+      --ink: #1f1a17;
+      --muted: #5c544e;
+      --border: #e4ddd5;
+      --primary: #9a4b12;
+      --primary-hover: #7c3a0c;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    header {
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      letter-spacing: .5px;
+    }
+    .brand small { display: block; color: #d6cfc7; font-size: 12px; }
+    .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .role-tab {
+      min-height: 48px;
+      padding: 10px 18px;
+      border: 1px solid #4a403a;
+      border-radius: 10px;
+      background: #2f2824;
+      color: #f3ede6;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .role-tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .lan-pill {
+      font-size: 13px;
+      background: #2a3a2e;
+      color: #bbf7d0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #166534;
+    }
+    main { max-width: 1280px; margin: 0 auto; padding: 18px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .grid-pos {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .grid-pos { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .card h2, .card h3 { margin: 0 0 12px 0; }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-success { background: var(--success); border-color: var(--success); color: #fff; }
+    .btn-info { background: var(--info); border-color: var(--info); color: #fff; }
+    .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn-outline-danger { border-color: var(--danger); color: var(--danger); background: #fff; }
+    .btn-sm { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+    .chip-active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+    }
+    .menu-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      background: var(--surface-muted);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 136px;
+      gap: 10px;
+    }
+    .menu-cat { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+    .menu-name { font-size: 17px; font-weight: 700; margin: 2px 0; }
+    .menu-price { font-size: 18px; font-weight: 800; color: var(--primary); }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .qty-box { display: flex; align-items: center; gap: 8px; }
+    .qty-val { min-width: 28px; text-align: center; font-weight: 700; font-size: 17px; }
+    .total-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+    }
+    .total-num { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .method-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #cbbeb2;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .b-paid, .b-ready, .b-ok { background: var(--success-bg); color: var(--success); }
+    .b-pending, .b-received, .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-progress { background: var(--info-bg); color: var(--info); }
+    .b-cancelled, .b-danger { background: var(--danger-bg); color: var(--danger); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 50;
+      max-width: 420px;
+    }
+    .queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .queue-card {
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .queue-card.is-cancelled { opacity: 0.72; border-color: #fca5a5; background: #fff5f5; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-val { font-size: 26px; font-weight: 800; margin: 6px 0 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--surface-muted); font-weight: 700; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 440px;
+      width: 100%;
+      padding: 20px;
+    }
+    .receipt-paper {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      background: #fafaf9;
+      border: 1px dashed #a8a29e;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 14px;
+      margin: 12px 0;
+    }
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      margin: 10px 0;
+      font-weight: 600;
+    }
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fca5a5; }
+    .alert-info { background: var(--info-bg); color: var(--info); border: 1px solid #93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-badge">KANOVI</div>
+      <div>
+        <strong>Sistem POS & Manajemen Stok</strong>
+        <small>Prototipe Interaktif Tablet & Pemilik · Issue #5 (2.2.1)</small>
+      </div>
+    </div>
+    <nav class="role-tabs" aria-label="Pilih peran tampilan">
+      <button class="role-tab active" data-tab="cashier">Kasir · LOC-RESTART</button>
+      <button class="role-tab" data-tab="barista">Barista · LOC-PUSAT</button>
+      <button class="role-tab" data-tab="owner">Pemilik · Owner</button>
+    </nav>
+    <span class="lan-pill">Wi-Fi LAN Lokal · Aset Offline</span>
+  </header>
+
+  <main>
+    <!-- ==================== VIEW 1: KASIR ==================== -->
+    <section id="view-cashier" class="view active">
+      <div class="grid-pos">
+        <div class="card">
+          <h2>Katalog Menu Operasional</h2>
+          <div class="filters" id="cat-filters">
+            <button class="btn btn-sm chip-active" data-cat="Semua">Semua</button>
+            <button class="btn btn-sm" data-cat="Kopi">Kopi</button>
+            <button class="btn btn-sm" data-cat="Non-Kopi">Non-Kopi</button>
+            <button class="btn btn-sm" data-cat="Makanan">Makanan</button>
+          </div>
+          <div class="menu-grid" id="menu-grid"></div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2>Pesanan Baru</h2>
+            <span class="badge b-received" id="next-order-badge">ORD-11</span>
+          </div>
+          <div id="cart-list" style="min-height:90px;"></div>
+          <div class="total-bar">
+            <strong>Total Pembayaran</strong>
+            <span class="total-num" id="cart-total">Rp 0</span>
+          </div>
+
+          <label style="font-weight:700;display:block;margin-bottom:6px;">Metode Pembayaran</label>
+          <div class="method-group">
+            <button class="btn chip-active" id="btn-method-cash">Tunai</button>
+            <button class="btn" id="btn-method-qris">QRIS Manual</button>
+          </div>
+
+          <div id="cash-box" style="margin-bottom:12px;">
+            <label for="cash-input" style="font-size:14px;color:var(--muted);display:block;margin-bottom:4px;">Uang Diterima (Rp)</label>
+            <input id="cash-input" type="number" class="input" placeholder="Masukkan nominal tunai" min="0" step="1000" />
+            <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm" id="btn-exact-cash">Uang Pas</button>
+              <button class="btn btn-sm" onclick="setCash(50000)">Rp 50.000</button>
+              <button class="btn btn-sm" onclick="setCash(100000)">Rp 100.000</button>
+            </div>
+            <div id="change-label" style="margin-top:8px;font-weight:700;color:var(--success);">Kembalian: Rp 0</div>
+          </div>
+
+          <div id="qris-box" class="alert-box alert-info" style="display:none;">
+            QRIS Manual: Transaksi dibuat berstatus <strong>Menunggu</strong> terlebih dahulu. Belum masuk antrean Pusat dan belum memotong stok hingga kasir menekan <strong>Konfirmasi QRIS</strong>.
+          </div>
+
+          <button class="btn btn-primary" id="btn-submit-order" style="width:100%;" disabled>
+            Bayar Tunai & Kirim ke Pusat
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <h3>Riwayat Transaksi & Sinkronisasi Kasir (Contoh Data Acuan #3)</h3>
+          <small style="color:var(--muted);">Menampilkan status antrean Pusat, konfirmasi QRIS manual, kirim ulang idempoten, pembatalan, & struk.</small>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID Transaksi</th>
+                <th>ID Pesanan</th>
+                <th>Item</th>
+                <th>Metode</th>
+                <th class="num">Total</th>
+                <th>Status Bayar</th>
+                <th>Status Antrean Pusat</th>
+                <th>Aksi Kasir</th>
+              </tr>
+            </thead>
+            <tbody id="cashier-history"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: BARISTA ==================== -->
+    <section id="view-barista" class="view">
+      <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+        <div>
+          <h2 style="margin-bottom:4px;">Antrean Barista · LOC-PUSAT</h2>
+          <small style="color:var(--muted);">Urut berdasarkan waktu konfirmasi (FIFO). Pesanan QRIS berstatus <strong>Menunggu</strong> tidak muncul di sini. Pesanan <strong>Dibatalkan</strong> terkunci.</small>
+        </div>
+        <div class="filters" id="queue-filters" style="margin:0;">
+          <button class="btn btn-sm chip-active" data-qfilter="all">Semua</button>
+          <button class="btn btn-sm" data-qfilter="received">Diterima</button>
+          <button class="btn btn-sm" data-qfilter="in_progress">Diproses</button>
+          <button class="btn btn-sm" data-qfilter="ready">Siap Diambil</button>
+          <button class="btn btn-sm" data-qfilter="cancelled">Dibatalkan</button>
+        </div>
+      </div>
+      <div class="queue-grid" id="queue-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: PEMILIK ==================== -->
+    <section id="view-owner" class="view">
+      <div class="kpi-grid" id="owner-kpis"></div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+          <h2>Peringatan & Saldo Persediaan Bahan Baku</h2>
+          <span class="badge b-warn">Aturan Ambang: Peringatan Aktif jika Saldo &le; Ambang Minimum</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Bahan</th>
+                <th>Satuan</th>
+                <th class="num">Saldo Awal</th>
+                <th class="num">Saldo Terkini</th>
+                <th class="num">Ambang Minimum</th>
+                <th>Status Peringatan</th>
+              </tr>
+            </thead>
+            <tbody id="owner-stock-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Rekap Penjualan per Metode Pembayaran (Sumber: Transaksi Terkonfirmasi)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Metode Pembayaran</th>
+                <th class="num">Terkonfirmasi (Jml)</th>
+                <th class="num">Penjualan Bersih</th>
+                <th class="num">Menunggu (Jml / Nilai)</th>
+                <th class="num">Dibatalkan (Jml / Nilai)</th>
+              </tr>
+            </thead>
+            <tbody id="owner-sales-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Struk Digital & Simulasi Printer Bluetooth -->
+  <div class="modal-backdrop" id="receipt-modal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="margin:0;">Struk Digital & Cetak Bluetooth</h3>
+        <button class="btn btn-sm" onclick="closeReceipt()">Tutup</button>
+      </div>
+      <div style="margin-top:10px;display:flex;align-items:center;gap:8px;">
+        <input type="checkbox" id="sim-bt-fail" style="width:20px;height:20px;" />
+        <label for="sim-bt-fail" style="font-size:14px;font-weight:600;">Simulasikan printer Bluetooth terputus (uji #36)</label>
+      </div>
+      <div id="bt-alert" class="alert-box alert-danger" style="display:none;">
+        Printer Bluetooth terputus. Struk digital tetap dapat dilihat di layar. Sambungkan kembali printer lalu tekan Cetak Ulang.
+      </div>
+      <div class="receipt-paper" id="receipt-content"></div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn btn-primary" style="flex:1;" onclick="printReceipt(false)">Cetak Bluetooth</button>
+        <button class="btn" style="flex:1;" onclick="printReceipt(true)">Cetak Ulang (Tanpa Duplikasi)</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const menus = [
+      { code: "MNU-01", name: "Americano Iced", cat: "Kopi", price: 20000, recipe: { "BHN-01": 18, "BHN-05": 1 } },
+      { code: "MNU-02", name: "Kopi Susu Gula Aren", cat: "Kopi", price: 25000, recipe: { "BHN-01": 18, "BHN-02": 150, "BHN-03": 25, "BHN-05": 1 } },
+      { code: "MNU-03", name: "Caffe Latte Iced", cat: "Kopi", price: 28000, recipe: { "BHN-01": 18, "BHN-02": 180, "BHN-05": 1 } },
+      { code: "MNU-04", name: "Matcha Latte Iced", cat: "Non-Kopi", price: 30000, recipe: { "BHN-04": 15, "BHN-02": 180, "BHN-05": 1 } },
+      { code: "MNU-05", name: "Butter Croissant", cat: "Makanan", price: 22000, recipe: { "BHN-06": 1 } },
+      { code: "MNU-06", name: "Espresso Single", cat: "Kopi", price: 15000, recipe: { "BHN-01": 18, "BHN-05": 1 } }
+    ];
+
+    // Saldo awal & saldo pasca-20 transaksi acuan Issue #3
+    const ingredients = [
+      { code: "BHN-01", name: "Biji Kopi Espresso", unit: "g", initial: 1000, current: 586, threshold: 500 },
+      { code: "BHN-02", name: "Susu Fresh Milk", unit: "ml", initial: 4000, current: 520, threshold: 1000 },
+      { code: "BHN-03", name: "Sirup Gula Aren", unit: "ml", initial: 1000, current: 750, threshold: 500 },
+      { code: "BHN-04", name: "Bubuk Matcha", unit: "g", initial: 300, current: 210, threshold: 210 },
+      { code: "BHN-05", name: "Cup Plastik 16oz", unit: "pcs", initial: 50, current: 21, threshold: 25 },
+      { code: "BHN-06", name: "Butter Croissant (Siap Saji)", unit: "pcs", initial: 20, current: 13, threshold: 10 }
+    ];
+
+    // Sampel representatif transaksi & antrean dari Issue #3
+    let orders = [
+      { trx: "TRX-T01", ord: "ORD-01", method: "cash", payStatus: "paid", ordStatus: "ready", time: "09:05", origin: "LOC-RESTART", items: [{ code: "MNU-01", qty: 1 }], total: 20000 },
+      { trx: "TRX-T03", ord: "ORD-03", method: "cash", payStatus: "paid", ordStatus: "in_progress", time: "09:09", origin: "LOC-RESTART", items: [{ code: "MNU-03", qty: 1 }, { code: "MNU-05", qty: 1 }], total: 50000 },
+      { trx: "TRX-Q01", ord: "ORD-06", method: "qris_manual", payStatus: "paid", ordStatus: "received", time: "09:12", origin: "LOC-RESTART", items: [{ code: "MNU-02", qty: 1 }], total: 25000 },
+      { trx: "TRX-Q09", ord: "ORD-Q09", method: "qris_manual", payStatus: "pending", ordStatus: "pending_payment", time: "09:15", origin: "LOC-RESTART", items: [{ code: "MNU-03", qty: 2 }], total: 56000 },
+      { trx: "TRX-T10", ord: "ORD-09", method: "cash", payStatus: "cancelled", ordStatus: "cancelled", time: "09:18", origin: "LOC-RESTART", items: [{ code: "MNU-02", qty: 2 }, { code: "MNU-05", qty: 1 }], total: 72000 }
+    ];
+
+    // Baseline angka rekap penuh 20 transaksi acuan (#3) di luar sampel tambahan baru
+    const baselineSales = {
+      cash: { paidCount: 9, paidTotal: 452000, pendingCount: 0, pendingTotal: 0, cancelCount: 1, cancelTotal: 72000 },
+      qris_manual: { paidCount: 8, paidTotal: 417000, pendingCount: 1, pendingTotal: 56000, cancelCount: 1, cancelTotal: 52000 }
+    };
+
+    let selectedCat = "Semua";
+    let selectedMethod = "cash";
+    let queueFilter = "all";
+    let cart = [];
+    let nextSeq = 11;
+    let activeReceiptTrx = null;
+
+    const rp = n => "Rp " + n.toLocaleString("id-ID");
+    const menuByCode = c => menus.find(m => m.code === c);
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._t);
+      window._t = setTimeout(() => el.style.display = "none", 3200);
+    }
+
+    // Tab switching
+    document.querySelectorAll(".role-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".role-tab").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("view-" + btn.dataset.tab).classList.add("active");
+        renderAll();
+      });
+    });
+
+    // Category filter
+    document.querySelectorAll("#cat-filters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#cat-filters button").forEach(b => b.classList.remove("chip-active"));
+        btn.classList.add("chip-active");
+        selectedCat = btn.dataset.cat;
+        renderMenus();
+      });
+    });
+
+    // Queue filter
+    document.querySelectorAll("#queue-filters button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#queue-filters button").forEach(b => b.classList.remove("chip-active"));
+        btn.classList.add("chip-active");
+        queueFilter = btn.dataset.qfilter;
+        renderQueue();
+      });
+    });
+
+    // Payment method toggle
+    document.getElementById("btn-method-cash").addEventListener("click", () => setMethod("cash"));
+    document.getElementById("btn-method-qris").addEventListener("click", () => setMethod("qris_manual"));
+    document.getElementById("cash-input").addEventListener("input", updateChange);
+    document.getElementById("btn-exact-cash").addEventListener("click", () => setCash(cartTotal()));
+
+    function setMethod(m) {
+      selectedMethod = m;
+      document.getElementById("btn-method-cash").classList.toggle("chip-active", m === "cash");
+      document.getElementById("btn-method-qris").classList.toggle("chip-active", m === "qris_manual");
+      document.getElementById("cash-box").style.display = m === "cash" ? "block" : "none";
+      document.getElementById("qris-box").style.display = m === "qris_manual" ? "block" : "none";
+      document.getElementById("btn-submit-order").textContent =
+        m === "cash" ? "Bayar Tunai & Kirim ke Pusat" : "Buat Tagihan QRIS (Menunggu)";
+      updateChange();
+    }
+
+    function setCash(val) {
+      document.getElementById("cash-input").value = val;
+      updateChange();
+    }
+
+    function cartTotal() {
+      return cart.reduce((s, i) => s + menuByCode(i.code).price * i.qty, 0);
+    }
+
+    function updateChange() {
+      const total = cartTotal();
+      const received = parseInt(document.getElementById("cash-input").value || "0", 10);
+      const diff = received - total;
+      const lbl = document.getElementById("change-label");
+      if (total === 0) {
+        lbl.textContent = "Kembalian: Rp 0";
+        lbl.style.color = "var(--muted)";
+      } else if (diff < 0) {
+        lbl.textContent = "Kurang: " + rp(Math.abs(diff));
+        lbl.style.color = "var(--danger)";
+      } else {
+        lbl.textContent = "Kembalian: " + rp(diff);
+        lbl.style.color = "var(--success)";
+      }
+      document.getElementById("btn-submit-order").disabled =
+        cart.length === 0 || (selectedMethod === "cash" && received < total);
+    }
+
+    function addToCart(code) {
+      const existing = cart.find(i => i.code === code);
+      if (existing) existing.qty += 1;
+      else cart.push({ code, qty: 1 });
+      renderCart();
+    }
+
+    function changeQty(code, delta) {
+      const item = cart.find(i => i.code === code);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.code !== code);
+      renderCart();
+    }
+
+    function applyStockDelta(items, sign) {
+      items.forEach(({ code, qty }) => {
+        const recipe = menuByCode(code).recipe;
+        Object.entries(recipe).forEach(([ingCode, amt]) => {
+          const ing = ingredients.find(x => x.code === ingCode);
+          if (ing) ing.current += sign * amt * qty;
+        });
+      });
+    }
+
+    document.getElementById("btn-submit-order").addEventListener("click", () => {
+      const total = cartTotal();
+      const ordCode = "ORD-" + nextSeq;
+      const trxCode = (selectedMethod === "cash" ? "TRX-T" : "TRX-Q") + nextSeq;
+      nextSeq += 1;
+      const now = new Date();
+      const hhmm = now.toTimeString().slice(0, 5);
+      const isCash = selectedMethod === "cash";
+      const newOrder = {
+        trx: trxCode,
+        ord: ordCode,
+        method: selectedMethod,
+        payStatus: isCash ? "paid" : "pending",
+        ordStatus: isCash ? "received" : "pending_payment",
+        time: hhmm,
+        origin: "LOC-RESTART",
+        items: cart.map(i => ({ ...i })),
+        total
+      };
+      orders.unshift(newOrder);
+      if (isCash) {
+        applyStockDelta(newOrder.items, -1);
+        baselineSales.cash.paidCount += 1;
+        baselineSales.cash.paidTotal += total;
+        showToast(`${trxCode} (${ordCode}) terkonfirmasi tunai, masuk antrean Pusat & stok terpotong.`);
+      } else {
+        baselineSales.qris_manual.pendingCount += 1;
+        baselineSales.qris_manual.pendingTotal += total;
+        showToast(`${trxCode} dibuat berstatus Menunggu. Tekan Konfirmasi QRIS setelah bukti bayar cocok.`);
+      }
+      cart = [];
+      document.getElementById("cash-input").value = "";
+      document.getElementById("next-order-badge").textContent = "ORD-" + nextSeq;
+      renderAll();
+      if (isCash) openReceipt(trxCode);
+    });
+
+    function confirmQris(trxCode) {
+      const o = orders.find(x => x.trx === trxCode);
+      if (!o) return;
+      if (o.payStatus === "paid") {
+        showToast(`Idempoten: ${trxCode} sudah terkonfirmasi sebelumnya (tidak ada duplikasi).`);
+        return;
+      }
+      o.payStatus = "paid";
+      o.ordStatus = "received";
+      applyStockDelta(o.items, -1);
+      baselineSales.qris_manual.pendingCount -= 1;
+      baselineSales.qris_manual.pendingTotal -= o.total;
+      baselineSales.qris_manual.paidCount += 1;
+      baselineSales.qris_manual.paidTotal += o.total;
+      showToast(`${trxCode} dikonfirmasi! Pesanan ${o.ord} masuk antrean Pusat & stok dikurangi 1x.`);
+      renderAll();
+    }
+
+    function resendOrder(trxCode) {
+      const o = orders.find(x => x.trx === trxCode);
+      if (!o) return;
+      showToast(`Kirim ulang ${o.ord} (ID tetap): respons 200 OK idempotent_replay=true. Tetap 1 entri di Pusat.`);
+    }
+
+    function cancelOrder(trxCode) {
+      const o = orders.find(x => x.trx === trxCode);
+      if (!o || o.payStatus === "cancelled") return;
+      const wasPaid = o.payStatus === "paid";
+      o.payStatus = "cancelled";
+      o.ordStatus = "cancelled";
+      if (wasPaid) {
+        applyStockDelta(o.items, +1);
+        baselineSales[o.method].paidCount -= 1;
+        baselineSales[o.method].paidTotal -= o.total;
+        baselineSales[o.method].cancelCount += 1;
+        baselineSales[o.method].cancelTotal += o.total;
+        showToast(`${trxCode} dibatalkan. Mutasi koreksi stok dicatat (neto 0) & ${o.ord} dikunci di Pusat.`);
+      } else {
+        baselineSales[o.method].pendingCount -= 1;
+        baselineSales[o.method].pendingTotal -= o.total;
+        showToast(`${trxCode} (Menunggu) dibatalkan tanpa mutasi stok.`);
+      }
+      renderAll();
+    }
+
+    function advanceQueue(ordCode, nextStatus) {
+      const o = orders.find(x => x.ord === ordCode);
+      if (!o || o.ordStatus === "cancelled") return;
+      o.ordStatus = nextStatus;
+      showToast(`Status ${ordCode} diperbarui menjadi ${statusLabel(nextStatus)} (tersinkron ke Kasir).`);
+      renderAll();
+    }
+
+    function openReceipt(trxCode) {
+      activeReceiptTrx = trxCode;
+      const o = orders.find(x => x.trx === trxCode);
+      if (!o) return;
+      const lines = o.items.map(i => {
+        const m = menuByCode(i.code);
+        return `${i.qty}x ${m.name}  ${rp(m.price * i.qty)}`;
+      }).join("\n");
+      document.getElementById("receipt-content").innerText =
+`CAFE KANOVI · RESTART
+------------------------------
+Transaksi : ${o.trx}
+Pesanan   : ${o.ord}
+Waktu     : 21 Des 2026 ${o.time} WITA
+Metode    : ${o.method === "cash" ? "Tunai" : "QRIS Manual"}
+Status    : ${payLabel(o.payStatus)}
+------------------------------
+${lines}
+------------------------------
+TOTAL     : ${rp(o.total)}
+------------------------------
+Terima kasih telah berkunjung!`;
+      document.getElementById("bt-alert").style.display = "none";
+      document.getElementById("receipt-modal").classList.add("open");
+    }
+
+    function closeReceipt() {
+      document.getElementById("receipt-modal").classList.remove("open");
+    }
+
+    function printReceipt(isReprint) {
+      const fail = document.getElementById("sim-bt-fail").checked;
+      const alertBox = document.getElementById("bt-alert");
+      if (fail) {
+        alertBox.style.display = "block";
+        showToast("Gagal cetak: Printer Bluetooth terputus. Struk digital tetap tersedia.");
+      } else {
+        alertBox.style.display = "none";
+        showToast(isReprint
+          ? `Cetak ulang ${activeReceiptTrx} berhasil tanpa menambah penjualan atau mutasi stok.`
+          : `Struk ${activeReceiptTrx} berhasil dicetak ke printer Bluetooth.`);
+      }
+    }
+
+    const payLabel = s => ({ paid: "Terkonfirmasi", pending: "Menunggu", cancelled: "Dibatalkan" }[s] || s);
+    const statusLabel = s => ({
+      pending_payment: "Belum Masuk Antrean",
+      received: "Diterima",
+      in_progress: "Diproses",
+      ready: "Siap Diambil",
+      cancelled: "Dibatalkan"
+    }[s] || s);
+
+    function renderMenus() {
+      const grid = document.getElementById("menu-grid");
+      const list = selectedCat === "Semua" ? menus : menus.filter(m => m.cat === selectedCat);
+      grid.innerHTML = list.map(m => `
+        <div class="menu-item">
+          <div>
+            <div class="menu-cat">${m.cat} · ${m.code}</div>
+            <div class="menu-name">${m.name}</div>
+            <div class="menu-price">${rp(m.price)}</div>
+          </div>
+          <button class="btn btn-primary" onclick="addToCart('${m.code}')">+ Tambah</button>
+        </div>
+      `).join("");
+    }
+
+    function renderCart() {
+      const el = document.getElementById("cart-list");
+      if (cart.length === 0) {
+        el.innerHTML = `<p style="color:var(--muted);margin:14px 0;">Belum ada menu dipilih. Ketuk menu di sebelah kiri.</p>`;
+      } else {
+        el.innerHTML = cart.map(i => {
+          const m = menuByCode(i.code);
+          return `
+            <div class="cart-row">
+              <div>
+                <strong>${m.name}</strong>
+                <div style="font-size:14px;color:var(--muted);">${rp(m.price)} × ${i.qty} = ${rp(m.price * i.qty)}</div>
+              </div>
+              <div class="qty-box">
+                <button class="btn btn-sm" onclick="changeQty('${i.code}', -1)" aria-label="Kurangi">−</button>
+                <span class="qty-val">${i.qty}</span>
+                <button class="btn btn-sm" onclick="changeQty('${i.code}', 1)" aria-label="Tambah">+</button>
+              </div>
+            </div>`;
+        }).join("");
+      }
+      document.getElementById("cart-total").textContent = rp(cartTotal());
+      updateChange();
+    }
+
+    function renderHistory() {
+      const tbody = document.getElementById("cashier-history");
+      tbody.innerHTML = orders.map(o => {
+        const itemsText = o.items.map(i => `${i.qty}x ${menuByCode(i.code).name}`).join(", ");
+        const payClass = o.payStatus === "paid" ? "b-paid" : o.payStatus === "pending" ? "b-pending" : "b-cancelled";
+        const ordClass = o.ordStatus === "ready" ? "b-ready" : o.ordStatus === "in_progress" ? "b-progress" : o.ordStatus === "cancelled" ? "b-cancelled" : "b-received";
+        return `
+          <tr>
+            <td><strong>${o.trx}</strong></td>
+            <td>${o.ord}</td>
+            <td>${itemsText}</td>
+            <td>${o.method === "cash" ? "Tunai" : "QRIS Manual"}</td>
+            <td class="num"><strong>${rp(o.total)}</strong></td>
+            <td><span class="badge ${payClass}">${payLabel(o.payStatus)}</span></td>
+            <td><span class="badge ${ordClass}">${statusLabel(o.ordStatus)}</span></td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${o.payStatus === "pending" ? `<button class="btn btn-sm btn-success" onclick="confirmQris('${o.trx}')">Konfirmasi QRIS</button>` : ""}
+                ${o.payStatus === "paid" ? `<button class="btn btn-sm" onclick="openReceipt('${o.trx}')">Struk</button>` : ""}
+                ${o.payStatus === "paid" ? `<button class="btn btn-sm" onclick="resendOrder('${o.trx}')">Kirim Ulang</button>` : ""}
+                ${o.payStatus !== "cancelled" ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelOrder('${o.trx}')">Batalkan</button>` : `<small style="color:var(--muted);">Terkoreksi</small>`}
+              </div>
+            </td>
+          </tr>`;
+      }).join("");
+    }
+
+    function renderQueue() {
+      const grid = document.getElementById("queue-grid");
+      // Hanya pesanan yang sudah keluar dari pending_payment
+      let list = orders.filter(o => o.ordStatus !== "pending_payment");
+      if (queueFilter !== "all") list = list.filter(o => o.ordStatus === queueFilter);
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="card">Tidak ada pesanan pada filter status ini.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map(o => {
+        const ordClass = o.ordStatus === "ready" ? "b-ready" : o.ordStatus === "in_progress" ? "b-progress" : o.ordStatus === "cancelled" ? "b-cancelled" : "b-received";
+        const itemsHtml = o.items.map(i => `<li style="margin:4px 0;font-size:17px;"><strong>${i.qty}×</strong> ${menuByCode(i.code).name}</li>`).join("");
+        let actionBtn = "";
+        if (o.ordStatus === "received") {
+          actionBtn = `<button class="btn btn-info" style="width:100%;" onclick="advanceQueue('${o.ord}','in_progress')">Mulai Proses</button>`;
+        } else if (o.ordStatus === "in_progress") {
+          actionBtn = `<button class="btn btn-success" style="width:100%;" onclick="advanceQueue('${o.ord}','ready')">Tandai Siap Diambil</button>`;
+        } else if (o.ordStatus === "ready") {
+          actionBtn = `<button class="btn" style="width:100%;" disabled>Sudah Siap Diambil</button>`;
+        } else {
+          actionBtn = `<button class="btn" style="width:100%;" disabled>Dibatalkan (Tidak Diproses)</button>`;
+        }
+        return `
+          <div class="queue-card ${o.ordStatus === "cancelled" ? "is-cancelled" : ""}">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <strong style="font-size:20px;">${o.ord}</strong>
+                <span class="badge ${ordClass}">${statusLabel(o.ordStatus)}</span>
+              </div>
+              <div style="font-size:14px;color:var(--muted);margin-bottom:10px;">
+                Asal: <strong>${o.origin}</strong> · Masuk: ${o.time} WITA · ${o.trx}
+              </div>
+              <ul style="padding-left:20px;margin:0;">${itemsHtml}</ul>
+            </div>
+            <div>${actionBtn}</div>
+          </div>`;
+      }).join("");
+    }
+
+    function renderOwner() {
+      const c = baselineSales.cash;
+      const q = baselineSales.qris_manual;
+      const totalCount = c.paidCount + q.paidCount;
+      const totalPaid = c.paidTotal + q.paidTotal;
+      const alertCount = ingredients.filter(i => i.current <= i.threshold).length;
+
+      document.getElementById("owner-kpis").innerHTML = `
+        <div class="card">
+          <div style="color:var(--muted);font-size:14px;">Total Penjualan Bersih</div>
+          <div class="kpi-val" style="color:var(--primary);">${rp(totalPaid)}</div>
+          <small>${totalCount} transaksi terkonfirmasi</small>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);font-size:14px;">Penerimaan Tunai</div>
+          <div class="kpi-val">${rp(c.paidTotal)}</div>
+          <small>${c.paidCount} terkonfirmasi · ${c.cancelCount} batal</small>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);font-size:14px;">Penerimaan QRIS Manual</div>
+          <div class="kpi-val">${rp(q.paidTotal)}</div>
+          <small>${q.paidCount} terkonfirmasi · ${q.pendingCount} menunggu · ${q.cancelCount} batal</small>
+        </div>
+        <div class="card">
+          <div style="color:var(--muted);font-size:14px;">Peringatan Stok Aktif</div>
+          <div class="kpi-val" style="color:${alertCount > 0 ? "var(--danger)" : "var(--success)"};">${alertCount} Bahan</div>
+          <small>Saldo &le; ambang batas minimum</small>
+        </div>
+      `;
+
+      document.getElementById("owner-stock-body").innerHTML = ingredients.map(i => {
+        let badge = `<span class="badge b-ok">Aman (&gt; ambang)</span>`;
+        if (i.current < i.threshold) badge = `<span class="badge b-danger">Peringatan · Di Bawah Ambang</span>`;
+        else if (i.current === i.threshold) badge = `<span class="badge b-warn">Peringatan · Tepat Ambang</span>`;
+        return `
+          <tr>
+            <td><code>${i.code}</code></td>
+            <td><strong>${i.name}</strong></td>
+            <td>${i.unit}</td>
+            <td class="num">${i.initial}</td>
+            <td class="num"><strong>${i.current}</strong></td>
+            <td class="num">${i.threshold}</td>
+            <td>${badge}</td>
+          </tr>`;
+      }).join("");
+
+      document.getElementById("owner-sales-body").innerHTML = `
+        <tr>
+          <td><strong>Tunai</strong></td>
+          <td class="num">${c.paidCount}</td>
+          <td class="num"><strong>${rp(c.paidTotal)}</strong></td>
+          <td class="num">${c.pendingCount} / ${rp(c.pendingTotal)}</td>
+          <td class="num">${c.cancelCount} / ${rp(c.cancelTotal)}</td>
+        </tr>
+        <tr>
+          <td><strong>QRIS Manual</strong></td>
+          <td class="num">${q.paidCount}</td>
+          <td class="num"><strong>${rp(q.paidTotal)}</strong></td>
+          <td class="num">${q.pendingCount} / ${rp(q.pendingTotal)}</td>
+          <td class="num">${q.cancelCount} / ${rp(q.cancelTotal)}</td>
+        </tr>
+        <tr style="background:var(--surface-muted);">
+          <td><strong>Total Keseluruhan</strong></td>
+          <td class="num"><strong>${totalCount}</strong></td>
+          <td class="num"><strong>${rp(totalPaid)}</strong></td>
+          <td class="num"><strong>${c.pendingCount + q.pendingCount} / ${rp(c.pendingTotal + q.pendingTotal)}</strong></td>
+          <td class="num"><strong>${c.cancelCount + q.cancelCount} / ${rp(c.cancelTotal + q.cancelTotal)}</strong></td>
+        </tr>
+      `;
+    }
+
+    function renderAll() {
+      renderMenus();
+      renderCart();
+      renderHistory();
+      renderQueue();
+      renderOwner();
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
