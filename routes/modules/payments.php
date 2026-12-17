@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Route;
 
-// Rute modul pembayaran tunai/QRIS manual & riwayat (#13)
-Route::prefix('api/v1/payments')->name('payments.')->group(function () {
-    // Akan dilengkapi pada Issue #13
+Route::middleware(['auth', 'role:kasir'])->prefix('api/v1/payments')->name('payments.')->group(function () {
+    // Endpoint pembayaran tunai/QRIS manual & pembatalan (#13)
 });
