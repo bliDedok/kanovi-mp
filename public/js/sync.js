@@ -16,14 +16,16 @@
         if (!fresh) throw Error();
         const next = states(fresh);
         if (JSON.stringify([...next]) === JSON.stringify([...previous])) return;
-        const incoming = [...next.keys()].filter(id => !previous.has(id));
+        const incoming = [...next.keys()].filter(id => !previous.has(id) && next.get(id)!=='cancelled');
+        const cancelled = [...next.keys()].filter(id => next.get(id)==='cancelled' && previous.get(id)!=='cancelled');
         const removed = [...previous.keys()].filter(id => !next.has(id));
         // Pertahankan pilihan barista. Ganti tiket hanya jika ada perubahan.
         const selected = board.querySelector('[aria-pressed=true]')?.dataset.filter || 'active';
         board.replaceChildren(...fresh.childNodes);
         showTickets(selected);
         previous = next;
-        notify([incoming.length ? 'Masuk · ' + incoming.join(', ') : '',
+        notify([cancelled.length ? 'Dibatalkan · ' + cancelled.join(', ') : '',
+                incoming.length ? 'Masuk · ' + incoming.join(', ') : '',
                 removed.length ? 'Keluar dari antrean · ' + removed.join(', ') : ''].filter(Boolean).join(' / '));
     }
     function refreshHistory(doc) {

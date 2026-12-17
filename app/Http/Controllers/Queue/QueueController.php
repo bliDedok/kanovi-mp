@@ -12,7 +12,7 @@ class QueueController extends Controller
 {
     private const NEXT = ['received' => 'in_progress', 'in_progress' => 'ready'];
 
-    private const LABEL = ['received' => 'Diterima', 'in_progress' => 'Diproses', 'ready' => 'Siap diambil'];
+    private const LABEL = ['received' => 'Diterima', 'in_progress' => 'Diproses', 'ready' => 'Siap diambil', 'cancelled' => 'Dibatalkan'];
 
     public function index(Request $request)
     {
@@ -25,6 +25,14 @@ class QueueController extends Controller
             ->with(['location', 'items.menu'])->orderBy('queued_at')->orderBy('id')->get();
 
         if ($request->routeIs('barista.index')) {
+            // Tetap perlihatkan pembatalan hari ini di filter terpisah, tanpa tombol proses.
+            $cancelled = Order::where('order_status', 'cancelled')->whereNotNull('queued_at')
+                ->where('cancelled_at', '>=', $start)
+                ->whereHas('location', fn ($l) => $l->where('code', 'LOC-RESTART'))
+                ->whereHas('payment', fn ($p) => $p->where('payment_status', 'cancelled'))
+                ->with(['location', 'items.menu'])->orderByDesc('cancelled_at')->get();
+            $orders = $orders->concat($cancelled);
+
             return view('barista.queue', ['orders' => $orders, 'labels' => self::LABEL, 'next' => self::NEXT]);
         }
 
