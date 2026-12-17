@@ -20,7 +20,21 @@
                 <span class="brand-pill">KANOVI</span>
                 <span class="fw-semibold">POS &amp; Manajemen Stok</span>
             </a>
-            <span class="badge text-bg-success px-3 py-2">Wi-Fi LAN Lokal · Aset Offline</span>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span class="badge text-bg-success px-3 py-2">Wi-Fi LAN Lokal · Aset Offline</span>
+                @auth
+                    <span class="badge text-bg-light text-dark px-3 py-2">
+                        {{ auth()->user()->username }} ({{ strtoupper(auth()->user()->role) }})
+                    </span>
+                    <form method="POST" action="{{ route('logout') }}" class="d-inline">
+                        @csrf
+                        <button type="submit" class="btn btn-outline-light btn-sm">Keluar</button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="btn btn-warning btn-sm fw-semibold">Masuk</a>
+                @endauth
+            </div>
         </div>
     </nav>
 

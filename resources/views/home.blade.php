@@ -27,6 +27,9 @@
         </div>
     </div>
 
+    @php($role = auth()->user()?->role)
+
+    @if (! $role || $role === 'kasir')
     <div class="col-md-4">
         <div class="card h-100 border-0 shadow-sm">
             <div class="card-body d-flex flex-column justify-content-between p-4">
@@ -35,13 +38,15 @@
                     <h2 class="h5 fw-bold">Kasir</h2>
                     <p class="text-muted small">Katalog menu, pesanan, pembayaran tunai &amp; QRIS manual, serta struk Bluetooth.</p>
                 </div>
-                <a href="{{ url('/cashier') }}" class="btn btn-dark btn-touch w-100 d-flex align-items-center justify-content-center">
+                <a href="{{ route('cashier.index') }}" class="btn btn-dark btn-touch w-100 d-flex align-items-center justify-content-center">
                     Buka Modul Kasir
                 </a>
             </div>
         </div>
     </div>
+    @endif
 
+    @if (! $role || $role === 'barista')
     <div class="col-md-4">
         <div class="card h-100 border-0 shadow-sm">
             <div class="card-body d-flex flex-column justify-content-between p-4">
@@ -50,27 +55,30 @@
                     <h2 class="h5 fw-bold">Barista</h2>
                     <p class="text-muted small">Antrean pesanan dari Restart dan pembaruan status hingga siap diambil.</p>
                 </div>
-                <a href="{{ url('/barista') }}" class="btn btn-primary btn-touch w-100 d-flex align-items-center justify-content-center">
+                <a href="{{ route('barista.index') }}" class="btn btn-primary btn-touch w-100 d-flex align-items-center justify-content-center">
                     Buka Antrean Pusat
                 </a>
             </div>
         </div>
     </div>
+    @endif
 
+    @if (! $role || $role === 'pemilik')
     <div class="col-md-4">
         <div class="card h-100 border-0 shadow-sm">
             <div class="card-body d-flex flex-column justify-content-between p-4">
                 <div>
                     <span class="badge text-bg-success mb-2">Pemilik · Owner</span>
                     <h2 class="h5 fw-bold">Dasbor Pemilik</h2>
-                    <p class="text-muted small">Rekap penjualan, rekonsiliasi pembayaran, mutasi bahan, dan peringatan stok.</p>
+                    <p class="text-muted small">Rekap penjualan, rekonsiliasi pembayaran, mutasi bahan, peringatan stok, dan log audit.</p>
                 </div>
-                <a href="{{ url('/owner') }}" class="btn btn-success btn-touch w-100 d-flex align-items-center justify-content-center">
+                <a href="{{ route('owner.index') }}" class="btn btn-success btn-touch w-100 d-flex align-items-center justify-content-center">
                     Buka Dasbor Pemilik
                 </a>
             </div>
         </div>
     </div>
+    @endif
 
     <div class="col-12">
         <div class="card border-0 shadow-sm">
