@@ -16,6 +16,7 @@
     <h1>Antrean Pusat</h1>
     <a class="btn btn-outline-dark" href="{{ route('barista.index') }}">Muat ulang</a>
 </header>
+@include('components.sync')
 @if(session('status'))<p role="status">{{ session('status') }}</p>@endif
 <div id="board">
     <div class="categories mb-3">
