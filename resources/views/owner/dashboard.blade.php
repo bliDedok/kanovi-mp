@@ -108,6 +108,7 @@ currentStock();
         @forelse($payments as $p)
         <tr><td>{{ \Carbon\Carbon::parse($p->event_time)->timezone('Asia/Makassar')->format('d/m H:i') }}</td>
             <td><details><summary>{{ $p->transaction_code }} / {{ $p->order->client_order_id }}</summary>
+                @if($p->payment_status==='paid')<a href="{{ route('receipts.show',$p->transaction_code) }}">Lihat struk</a>@endif
                 @if($p->cancel_reason)<div>{{ $p->cancel_reason }}</div>@endif
                 @forelse($p->stockMutations as $m)
                 <div><a href="{{ route('owner.index',$dates+['bahan'=>$m->ingredient->code]) }}#mutasi">{{ $m->ingredient->name }}</a> {{ $m->delta }} {{ $m->ingredient->unit }}</div>
