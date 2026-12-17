@@ -141,4 +141,6 @@ Pastikan berkas `.env` (berisi kredensial lokal) tidak pernah di-commit ke Git d
 
 ## Serah terima
 
+[Formulir UAT](docs/uat/penerimaan.md) · [Uji operasional dua jam](docs/uat/operasional-terbatas.md) · [Daftar isi dan pemeriksaan paket](docs/uat/serah-terima.md)
+
 Pada 24 Desember 2026, tim menargetkan penyerahan versi yang telah diuji beserta skema basis data, data contoh, bukti pengujian, panduan pengguna, dan berita acara. Catat ID commit versi yang diuji dengan `git rev-parse HEAD` agar aplikasi dapat dijalankan kembali dari versi yang sama.
