@@ -2,51 +2,60 @@
 @section('title','Antrean Pusat · Kanovi')
 @push('styles')
 <style>
-.tickets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px}
-.ticket{display:flex;flex-direction:column;border-top:6px solid #b57532;min-height:260px}
-.ticket[data-state=in_progress]{border-color:#467394}
-.ticket[data-state=ready]{border-color:#24754e;background:#eff6ec}
-.ticket[data-state=cancelled]{border-color:#b9442d;background:#ffefea}
-.ticket ul{font-size:1.1rem;border-block:1px dashed var(--line);padding:14px 0}
-.ticket li+li{margin-top:8px}
-.ticket button{min-height:52px}
+.tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 18px; }
+.ticket { display: flex; flex-direction: column; border-top: 7px solid var(--warn-solid); min-height: 270px; }
+.ticket[data-state=in_progress] { border-top-color: var(--info-solid); }
+.ticket[data-state=ready] { border-top-color: var(--ok-solid); background: #f0fdf4; }
+.ticket[data-state=cancelled] { border-top-color: var(--danger-solid); background: #fef2f2; }
+.ticket ul { font-size: 1.08rem; border-block: 1px dashed var(--line-strong); padding: 14px 0; }
+.ticket li + li { margin-top: 8px; }
+.ticket button { min-height: 52px; }
 </style>
 @endpush
 @section('content')
-<header class="d-flex flex-wrap justify-content-between mb-3 gap-2">
-    <h1>Antrean Pusat</h1>
-    <a class="btn btn-outline-dark" href="{{ route('barista.index') }}">Muat ulang</a>
+@php
+    $stateBadge = ['received'=>'k-badge-warn','in_progress'=>'k-badge-info','ready'=>'k-badge-ok','cancelled'=>'k-badge-danger'];
+@endphp
+<header class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+    <h1 class="m-0">Antrean Pusat</h1>
+    <a class="btn btn-light px-4" href="{{ route('barista.index') }}">Muat ulang</a>
 </header>
 @include('components.sync')
-@if(session('status'))<p role="status">{{ session('status') }}</p>@endif
+@if(session('status'))<p class="alert alert-success" role="status">{{ session('status') }}</p>@endif
 <div id="board">
     <div class="categories mb-3">
         @foreach(['active'=>'Perlu dibuat']+$labels+['all'=>'Semua'] as $key=>$name)
-        <button type="button" class="btn btn-light" data-filter="{{ $key }}">{{ $name }} · {{ match($key){'active'=>$orders->whereIn('order_status',['received','in_progress'])->count(),'all'=>$orders->count(),default=>$orders->where('order_status',$key)->count()} }}</button>
+            <button type="button" class="btn btn-light" data-filter="{{ $key }}">
+                {{ $name }} · {{ match($key){'active'=>$orders->whereIn('order_status',['received','in_progress'])->count(),'all'=>$orders->count(),default=>$orders->where('order_status',$key)->count()} }}
+            </button>
         @endforeach
     </div>
     <div class="tickets">
     @foreach($orders as $order)
         <article class="panel ticket" data-order="{{ $order->client_order_id }}" data-state="{{ $order->order_status }}">
-            <div class="d-flex justify-content-between align-items-center small"><strong>{{ $labels[$order->order_status] }}</strong>
-                {{ $order->queued_at?->timezone('Asia/Makassar')->format('H:i') }} WITA</div>
-            <h2 class="mt-3 mb-1 text-break">{{ $order->client_order_id }}</h2>
-            <div class="eyebrow">{{ $order->location->code }}</div>
+            <div class="d-flex justify-content-between align-items-center small">
+                <span class="k-badge {{ $stateBadge[$order->order_status] ?? 'k-badge-neutral' }}">{{ $labels[$order->order_status] }}</span>
+                <span class="fw-semibold text-secondary">{{ $order->queued_at?->timezone('Asia/Makassar')->format('H:i') }} WITA</span>
+            </div>
+            <h2 class="mt-3 mb-1 fs-4 text-break">{{ $order->client_order_id }}</h2>
+            <div class="eyebrow">Asal: {{ $order->location->code }}</div>
             <ul class="list-unstyled my-3">
                 @foreach($order->items as $item)
-                <li><strong class="me-2">{{ $item->qty }}×</strong>{{ $item->menu_name_snapshot }}</li>
+                    <li class="fw-bold"><span class="me-2">{{ $item->qty }}×</span>{{ $item->menu_name_snapshot }}</li>
                 @endforeach
             </ul>
             @if(isset($next[$order->order_status]))
-            <form class="mt-auto" method="POST" action="{{ route('queue.update',$order->client_order_id) }}">
-                @csrf @method('PATCH')
-                <input type="hidden" name="order_status" value="{{ $next[$order->order_status] }}">
-                <button class="btn btn-dark w-100">{{ $order->order_status==='received'?'Mulai proses':'Tandai siap diambil' }}</button>
-            </form>
+                <form class="mt-auto" method="POST" action="{{ route('queue.update',$order->client_order_id) }}">
+                    @csrf @method('PATCH')
+                    <input type="hidden" name="order_status" value="{{ $next[$order->order_status] }}">
+                    <button class="btn {{ $order->order_status==='received'?'btn-dark':'btn-success' }} w-100">
+                        {{ $order->order_status==='received'?'Mulai proses':'Tandai siap diambil' }}
+                    </button>
+                </form>
             @elseif($order->order_status==='cancelled')
-                <strong class="mt-auto text-danger">Dibatalkan {{ $order->cancelled_at?->timezone('Asia/Makassar')->format('H:i') }} · Jangan dibuat</strong>
+                <div class="mt-auto k-badge k-badge-danger w-100 py-2">Dibatalkan {{ $order->cancelled_at?->timezone('Asia/Makassar')->format('H:i') }} · Jangan dibuat</div>
             @else
-                <strong class="mt-auto">Siap sejak {{ $order->ready_at?->timezone('Asia/Makassar')->format('H:i') }}</strong>
+                <div class="mt-auto k-badge k-badge-ok w-100 py-2">Siap sejak {{ $order->ready_at?->timezone('Asia/Makassar')->format('H:i') }} WITA</div>
             @endif
         </article>
     @endforeach
@@ -70,9 +79,7 @@ function showTickets(key) {
     board.querySelector('#no-tickets').hidden = count > 0;
     sessionStorage.setItem('kanovi:filter',key);
 }
-board.onclick = e => {
-    if(e.target.dataset.filter) showTickets(e.target.dataset.filter);
-};
+board.onclick = e => { if(e.target.dataset.filter) showTickets(e.target.dataset.filter); };
 showTickets(sessionStorage.getItem('kanovi:filter') || 'active');
 </script>
 @endpush
