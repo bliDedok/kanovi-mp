@@ -6,12 +6,36 @@ use App\Models\Menu;
 use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Tests\Support\BuildsCashierHistory;
 use Tests\TestCase;
 
 class ReceiptTest extends TestCase
 {
     use BuildsCashierHistory, RefreshDatabase;
+
+    public function test_digital_receipts_match_the_five_print_scenarios(): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-18 05:05:00', 'UTC'));
+        $this->prepareHistory();
+        $this->actingAs(User::where('role', 'kasir')->firstOrFail());
+
+        $cases = [
+            'T01' => ['ORD-01', 'Americano Iced', '1 × Rp 20.000', 'Rp 20.000', 'Total', 'Rp 20.000', 'Lunas · Tunai'],
+            'T04' => ['ORD-04', 'Matcha Latte Iced', '1 × Rp 30.000', 'Rp 30.000', 'Total', 'Rp 30.000', 'Lunas · Tunai'],
+            'Q01' => ['ORD-06', 'Kopi Susu Gula Aren', '1 × Rp 25.000', 'Rp 25.000', 'Total', 'Rp 25.000', 'Lunas · QRIS manual'],
+            'T09' => ['ORD-T09', 'Caffe Latte Iced', '2 × Rp 28.000', 'Rp 56.000', 'Total', 'Rp 56.000', 'Lunas · Tunai'],
+            'Q03' => ['ORD-08', 'Americano Iced', '1 × Rp 20.000', 'Rp 20.000', 'Butter Croissant', '2 × Rp 22.000', 'Rp 44.000', 'Total', 'Rp 64.000', 'Lunas · QRIS manual'],
+        ];
+
+        foreach ($cases as $key => $details) {
+            $order = array_shift($details);
+            $code = 'TRX-'.$key;
+            $receipt = $this->get(route('receipts.show', $code))->assertOk();
+            $receipt->assertSeeTextInOrder(['18/12/2026 13:05 WITA', $order, $code, ...$details]);
+            $receipt->assertDontSeeText('Rp 0');
+        }
+    }
 
     public function test_five_receipts_use_snapshots_and_reprints_only_add_audit_events(): void
     {
