@@ -38,8 +38,13 @@
         <hr>
         <strong class="d-flex justify-content-between"><span>Total</span><span>{{ $idr($r['total_amount']) }}</span></strong>
         @if($r['payment_method']==='cash')
-            <div class="d-flex justify-content-between"><span>Tunai</span><span>{{ $idr($r['cash_received']) }}</span></div>
-            <div class="d-flex justify-content-between"><span>Kembali</span><span>{{ $idr($r['change_amount']) }}</span></div>
+            <div>Lunas · Tunai</div>
+            @if($r['cash_received'] !== null)
+                <div class="d-flex justify-content-between"><span>Diterima</span><span>{{ $idr($r['cash_received']) }}</span></div>
+            @endif
+            @if($r['change_amount'] !== null)
+                <div class="d-flex justify-content-between"><span>Kembali</span><span>{{ $idr($r['change_amount']) }}</span></div>
+            @endif
         @else
             <div>Lunas · QRIS manual</div>
         @endif

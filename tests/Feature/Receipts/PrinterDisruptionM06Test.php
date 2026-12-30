@@ -45,7 +45,7 @@ class PrinterDisruptionM06Test extends TestCase
             ->assertStatus(200)
             ->assertSee('ORD-08')
             ->assertSee($txCode)
-            ->assertSee('Rp 64.000')
+            ->assertSeeTextInOrder(['Total', 'Rp 64.000', 'Lunas · Tunai', 'Diterima', 'Rp 100.000', 'Kembali', 'Rp 36.000'])
             ->assertSee('Cetak ulang');
 
         // 2. Setelah printer disambungkan kembali, lakukan cetak ulang dari transaksi yang sama
